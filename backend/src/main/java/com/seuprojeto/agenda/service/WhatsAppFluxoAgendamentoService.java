@@ -1,5 +1,6 @@
 package com.seuprojeto.agenda.service;
 
+import com.seuprojeto.agenda.dto.AgendamentoRequest;
 import com.seuprojeto.agenda.model.*;
 import com.seuprojeto.agenda.repository.*;
 import lombok.extern.slf4j.Slf4j;
@@ -423,24 +424,23 @@ public class WhatsAppFluxoAgendamentoService {
 
         LocalDateTime horarioEscolhido = horarios.get(opcao - 1);
 
-        // Criar agendamento
-        Agendamento agendamento = new Agendamento();
-        agendamento.setEstabelecimentoId(estado.getEstabelecimentoId());
-        agendamento.setClienteId(clienteId);
-        agendamento.setProfissionalId(profissionalId);
-        agendamento.setServicoId(servicoId);
-        agendamento.setDataHoraInicio(horarioEscolhido);
+        AgendamentoRequest request = new AgendamentoRequest();
+        request.setEstabelecimentoId(estado.getEstabelecimentoId());
+        request.setClienteId(clienteId);
+        request.setProfissionalId(profissionalId);
+        request.setServicoId(servicoId);
+        request.setDataHoraInicio(horarioEscolhido);
 
+        Agendamento agendamento;
         try {
-            agendamento.setDataHoraFim(disponibilidadeService.validarECalcularFim(agendamento, profissional, servico));
+            // Centraliza regras e hooks (historico/auditoria/google calendar) no service oficial.
+            agendamento = agendamentoService.create(request);
         } catch (RuntimeException ex) {
             respostaAutomaticaService.enviarTexto(canal, clienteId, whatsapp,
                 ex.getMessage(), "ENVIADA");
             return;
         }
 
-        agendamento.setStatus(AgendamentoStatus.AGENDADO);
-        agendamento = agendamentoRepository.save(agendamento);
 
         // Buscar dados para confirmação
         String nomeServico = servico.getNome();

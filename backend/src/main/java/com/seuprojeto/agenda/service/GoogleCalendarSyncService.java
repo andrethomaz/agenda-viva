@@ -51,6 +51,7 @@ public class GoogleCalendarSyncService {
 
     public void sincronizarAgendamento(Agendamento agendamento) {
         if (!properties.isEnabled()) {
+            log.info("Google Calendar sync desabilitado. agendamentoId={}", agendamento.getId());
             return;
         }
 
@@ -59,6 +60,8 @@ public class GoogleCalendarSyncService {
             if (!estabelecimento.isGoogleCalendarSyncAtivo()
                     || isBlank(estabelecimento.getGoogleCalendarId())
                     || isBlank(estabelecimento.getGoogleRefreshToken())) {
+                log.info("Google Calendar nao vinculado para estabelecimentoId={}. agendamentoId={}",
+                        agendamento.getEstabelecimentoId(), agendamento.getId());
                 return;
             }
 
@@ -95,6 +98,7 @@ public class GoogleCalendarSyncService {
                 );
                 agendamento.setGoogleCalendarEventId(eventId);
                 agendamentoRepository.save(agendamento);
+                log.info("Evento Google Calendar criado. agendamentoId={} eventId={}", agendamento.getId(), eventId);
             } else {
                 calendarClient.atualizarEvento(
                         accessToken,
@@ -106,6 +110,8 @@ public class GoogleCalendarSyncService {
                         fimIso,
                         timezone
                 );
+                log.info("Evento Google Calendar atualizado. agendamentoId={} eventId={}",
+                        agendamento.getId(), agendamento.getGoogleCalendarEventId());
             }
         } catch (Exception ex) {
             tratarErro("sincronizar", agendamento, ex);
@@ -114,6 +120,8 @@ public class GoogleCalendarSyncService {
 
     public void removerAgendamento(Agendamento agendamento) {
         if (!properties.isEnabled() || isBlank(agendamento.getGoogleCalendarEventId())) {
+            log.info("Remocao Google Calendar ignorada. agendamentoId={} enabled={} eventIdPresente={}",
+                    agendamento.getId(), properties.isEnabled(), !isBlank(agendamento.getGoogleCalendarEventId()));
             return;
         }
 
@@ -122,6 +130,8 @@ public class GoogleCalendarSyncService {
             if (!estabelecimento.isGoogleCalendarSyncAtivo()
                     || isBlank(estabelecimento.getGoogleCalendarId())
                     || isBlank(estabelecimento.getGoogleRefreshToken())) {
+                log.info("Google Calendar nao vinculado para remocao. estabelecimentoId={} agendamentoId={}",
+                        agendamento.getEstabelecimentoId(), agendamento.getId());
                 return;
             }
 
@@ -129,6 +139,7 @@ public class GoogleCalendarSyncService {
             calendarClient.removerEvento(accessToken, estabelecimento.getGoogleCalendarId(), agendamento.getGoogleCalendarEventId());
             agendamento.setGoogleCalendarEventId(null);
             agendamentoRepository.save(agendamento);
+            log.info("Evento Google Calendar removido. agendamentoId={}", agendamento.getId());
         } catch (Exception ex) {
             tratarErro("remover", agendamento, ex);
         }
