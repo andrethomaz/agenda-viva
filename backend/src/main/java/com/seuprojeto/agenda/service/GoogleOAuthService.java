@@ -19,7 +19,6 @@ public class GoogleOAuthService {
     private final WebClient webClient;
     private final GoogleCalendarProperties properties;
     private final EstabelecimentoService estabelecimentoService;
-    private final String redirectUri;
 
     public GoogleOAuthService(WebClient webClient,
                             GoogleCalendarProperties properties,
@@ -27,10 +26,10 @@ public class GoogleOAuthService {
         this.webClient = webClient;
         this.properties = properties;
         this.estabelecimentoService = estabelecimentoService;
-        this.redirectUri = properties.getRedirectUri();
     }
 
     public String gerarUrlAutorizacao(String estabelecimentoId) {
+        String redirectUri = properties.getRedirectUri();
         if (isBlank(properties.getClientId())) {
             throw new IntegrationException("Google Calendar nao configurado: clientId ausente");
         }
@@ -71,6 +70,7 @@ public class GoogleOAuthService {
     }
 
     private String trocarCodigoPorRefreshToken(String code) {
+        String redirectUri = properties.getRedirectUri();
         if (isBlank(properties.getClientId()) || isBlank(properties.getClientSecret())) {
             throw new IntegrationException("Google Calendar nao configurado: clientId/clientSecret ausentes");
         }
