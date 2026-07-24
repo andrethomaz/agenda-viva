@@ -1,6 +1,7 @@
 package com.seuprojeto.agenda.service;
 
 import com.seuprojeto.agenda.dto.EstabelecimentoRequest;
+import com.seuprojeto.agenda.dto.GoogleCalendarVinculoRequest;
 import com.seuprojeto.agenda.exception.ResourceNotFoundException;
 import com.seuprojeto.agenda.mapper.EstabelecimentoMapper;
 import com.seuprojeto.agenda.model.Estabelecimento;
@@ -41,6 +42,26 @@ public class EstabelecimentoService {
         mapper.updateEntity(existing, request);
         Estabelecimento saved = repository.save(existing);
         auditoriaService.registrar(saved.getId(), "ATUALIZACAO", "Estabelecimento", saved.getId(), "Estabelecimento atualizado");
+        return saved;
+    }
+
+    public Estabelecimento vincularGoogleCalendar(String id, GoogleCalendarVinculoRequest request) {
+        Estabelecimento existing = findById(id);
+        existing.setGoogleCalendarId(request.getCalendarId().trim());
+        existing.setGoogleRefreshToken(request.getRefreshToken().trim());
+        existing.setGoogleCalendarSyncAtivo(request.isAtivo());
+        Estabelecimento saved = repository.save(existing);
+        auditoriaService.registrar(saved.getId(), "ATUALIZACAO", "Estabelecimento", saved.getId(), "Google Calendar vinculado");
+        return saved;
+    }
+
+    public Estabelecimento desvincularGoogleCalendar(String id) {
+        Estabelecimento existing = findById(id);
+        existing.setGoogleCalendarSyncAtivo(false);
+        existing.setGoogleCalendarId(null);
+        existing.setGoogleRefreshToken(null);
+        Estabelecimento saved = repository.save(existing);
+        auditoriaService.registrar(saved.getId(), "ATUALIZACAO", "Estabelecimento", saved.getId(), "Google Calendar desvinculado");
         return saved;
     }
 

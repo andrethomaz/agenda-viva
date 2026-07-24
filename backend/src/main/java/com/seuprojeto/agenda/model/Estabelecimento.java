@@ -1,5 +1,6 @@
 package com.seuprojeto.agenda.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
@@ -15,4 +16,8 @@ public class Estabelecimento {
     private String tipoServico;
     private String timezone;
     private boolean ativo = true;
+    private boolean googleCalendarSyncAtivo = false;
+    private String googleCalendarId;
+    @JsonIgnore
+    private String googleRefreshToken;
 }

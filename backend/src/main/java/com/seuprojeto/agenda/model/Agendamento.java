@@ -29,4 +29,5 @@ public class Agendamento {
     @Indexed
     private AgendamentoStatus status = AgendamentoStatus.AGENDADO;
     private String observacao;
+    private String googleCalendarEventId;
 }

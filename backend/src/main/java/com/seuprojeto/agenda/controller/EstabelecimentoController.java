@@ -1,6 +1,7 @@
 package com.seuprojeto.agenda.controller;
 
 import com.seuprojeto.agenda.dto.EstabelecimentoRequest;
+import com.seuprojeto.agenda.dto.GoogleCalendarVinculoRequest;
 import com.seuprojeto.agenda.model.Estabelecimento;
 import com.seuprojeto.agenda.service.EstabelecimentoService;
 import jakarta.validation.Valid;
@@ -37,6 +38,17 @@ public class EstabelecimentoController {
     @PutMapping("/{id}")
     public ResponseEntity<Estabelecimento> update(@PathVariable String id, @Valid @RequestBody EstabelecimentoRequest request) {
         return ResponseEntity.ok(service.update(id, request));
+    }
+
+    @PutMapping("/{id}/google-calendar")
+    public ResponseEntity<Estabelecimento> vincularGoogleCalendar(@PathVariable String id,
+                                                                   @Valid @RequestBody GoogleCalendarVinculoRequest request) {
+        return ResponseEntity.ok(service.vincularGoogleCalendar(id, request));
+    }
+
+    @DeleteMapping("/{id}/google-calendar")
+    public ResponseEntity<Estabelecimento> desvincularGoogleCalendar(@PathVariable String id) {
+        return ResponseEntity.ok(service.desvincularGoogleCalendar(id));
     }
 
     @DeleteMapping("/{id}")

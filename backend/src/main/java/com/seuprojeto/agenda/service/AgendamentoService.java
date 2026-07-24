@@ -26,6 +26,7 @@ public class AgendamentoService {
     private final DisponibilidadeService disponibilidadeService;
     private final AgendaVivaService agendaVivaService;
     private final AuditoriaService auditoriaService;
+    private final GoogleCalendarSyncService googleCalendarSyncService;
 
     public AgendamentoService(AgendamentoRepository repository,
                               HistoricoAlteracaoAgendaRepository historicoRepository,
@@ -36,7 +37,8 @@ public class AgendamentoService {
                               ServicoService servicoService,
                               DisponibilidadeService disponibilidadeService,
                               AgendaVivaService agendaVivaService,
-                              AuditoriaService auditoriaService) {
+                              AuditoriaService auditoriaService,
+                              GoogleCalendarSyncService googleCalendarSyncService) {
         this.repository = repository;
         this.historicoRepository = historicoRepository;
         this.mapper = mapper;
@@ -47,6 +49,7 @@ public class AgendamentoService {
         this.disponibilidadeService = disponibilidadeService;
         this.agendaVivaService = agendaVivaService;
         this.auditoriaService = auditoriaService;
+        this.googleCalendarSyncService = googleCalendarSyncService;
     }
 
     public Agendamento create(AgendamentoRequest request) {
@@ -59,6 +62,7 @@ public class AgendamentoService {
         Agendamento saved = repository.save(agendamento);
         registrarHistorico(saved, "CRIACAO", "Agendamento criado");
         auditoriaService.registrar(saved.getEstabelecimentoId(), "CRIACAO", "Agendamento", saved.getId(), "Agendamento criado");
+        googleCalendarSyncService.sincronizarAgendamento(saved);
         return saved;
     }
 
@@ -85,11 +89,13 @@ public class AgendamentoService {
         Agendamento saved = repository.save(existing);
         registrarHistorico(saved, "ATUALIZACAO", "Agendamento atualizado");
         auditoriaService.registrar(saved.getEstabelecimentoId(), "ATUALIZACAO", "Agendamento", saved.getId(), "Agendamento atualizado");
+        googleCalendarSyncService.sincronizarAgendamento(saved);
         return saved;
     }
 
     public void delete(String id) {
         Agendamento existing = findById(id);
+        googleCalendarSyncService.removerAgendamento(existing);
         repository.delete(existing);
         registrarHistorico(existing, "REMOCAO", "Agendamento removido");
         auditoriaService.registrar(existing.getEstabelecimentoId(), "REMOCAO", "Agendamento", existing.getId(), "Agendamento removido");
@@ -104,6 +110,7 @@ public class AgendamentoService {
         Agendamento saved = repository.save(existing);
         registrarHistorico(saved, "CANCELAMENTO", motivo == null ? "Agendamento cancelado" : motivo);
         auditoriaService.registrar(saved.getEstabelecimentoId(), "CANCELAMENTO", "Agendamento", saved.getId(), "Agendamento cancelado");
+        googleCalendarSyncService.removerAgendamento(saved);
         agendaVivaService.processarCancelamento(saved);
         return saved;
     }
@@ -117,6 +124,7 @@ public class AgendamentoService {
         Agendamento saved = repository.save(existing);
         registrarHistorico(saved, "CANCELAMENTO", motivo == null ? "Agendamento cancelado" : motivo);
         auditoriaService.registrar(saved.getEstabelecimentoId(), "CANCELAMENTO", "Agendamento", saved.getId(), "Agendamento cancelado via WhatsApp");
+        googleCalendarSyncService.removerAgendamento(saved);
         agendaVivaService.processarCancelamento(saved);
         return saved;
     }
@@ -140,6 +148,7 @@ public class AgendamentoService {
         Agendamento saved = repository.save(existing);
         registrarHistorico(saved, "REAGENDAMENTO", "Agendamento reagendado via WhatsApp");
         auditoriaService.registrar(saved.getEstabelecimentoId(), "REAGENDAMENTO", "Agendamento", saved.getId(), "Agendamento reagendado via WhatsApp");
+        googleCalendarSyncService.sincronizarAgendamento(saved);
         agendaVivaService.processarJanelaLiberada(saved, inicioAntigo, fimAntigo);
         return saved;
     }
