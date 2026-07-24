@@ -49,6 +49,7 @@ public class GoogleOAuthService {
     }
 
     public void processarCallback(String code, String state) {
+        log.info("Processando callback do Google Calendar. code={} state={}", code, state);
         if (isBlank(code)) {
             throw new IntegrationException("Codigo de autorizacao ausente");
         }

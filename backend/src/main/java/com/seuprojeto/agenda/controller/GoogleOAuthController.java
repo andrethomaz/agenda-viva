@@ -24,7 +24,9 @@ public class GoogleOAuthController {
 
     @GetMapping("/authorize")
     public ResponseEntity<GoogleOAuthAuthorizeResponse> authorize(@RequestParam @NotBlank String estabelecimentoId) {
+        log.info("Iniciando OAuth authorize para estabelecimentoId={}", estabelecimentoId);
         String authUrl = googleOAuthService.gerarUrlAutorizacao(estabelecimentoId);
+        log.info("URL de autorizacao gerada para estabelecimentoId={}", estabelecimentoId);
         GoogleOAuthAuthorizeResponse response = new GoogleOAuthAuthorizeResponse();
         response.setAuthorizationUrl(authUrl);
         return ResponseEntity.ok(response);
@@ -34,10 +36,11 @@ public class GoogleOAuthController {
     public ResponseEntity<GoogleOAuthCallbackResponse> callback(@RequestParam String code,
                                                                @RequestParam String state,
                                                                @RequestParam(required = false) String error) {
+        log.info("Recebido callback OAuth do Google para state={}", state);
         GoogleOAuthCallbackResponse response = new GoogleOAuthCallbackResponse();
 
         if (error != null) {
-            log.warn("Erro no callback OAuth do Google: {}", error);
+            log.error("Erro no callback OAuth do Google: {}", error);
             response.setSucesso(false);
             response.setMensagem("Autorizacao recusada: " + error);
             return ResponseEntity.badRequest().body(response);
@@ -48,12 +51,14 @@ public class GoogleOAuthController {
             response.setEstabelecimentoId(state);
             response.setSucesso(true);
             response.setMensagem("Google Calendar vinculado com sucesso");
+            log.info("Callback OAuth processado com sucesso para estabelecimentoId={}", state);
             return ResponseEntity.ok(response);
         } catch (Exception ex) {
             log.error("Erro ao processar callback OAuth", ex);
             response.setEstabelecimentoId(state);
             response.setSucesso(false);
             response.setMensagem("Falha ao vincular Google Calendar: " + ex.getMessage());
+            log.info("Callback OAuth finalizado com falha para estabelecimentoId={}", state);
             return ResponseEntity.badRequest().body(response);
         }
     }
