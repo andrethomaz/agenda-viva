@@ -11,12 +11,12 @@ agenda-viva:
   scheduler:
     ofertas-expiradas-ms: ${OFERTAS_EXPIRADAS_MS:60000}
   google-calendar:
-    enabled: ${GOOGLE_CALENDAR_ENABLED:false}
+    enabled: ${GOOGLE_CALENDAR_ENABLED:true}
     fail-on-error: ${GOOGLE_CALENDAR_FAIL_ON_ERROR:false}
     token-uri: ${GOOGLE_CALENDAR_TOKEN_URI:https://oauth2.googleapis.com/token}
     api-base-url: ${GOOGLE_CALENDAR_API_BASE_URL:https://www.googleapis.com}
     client-id: ${GOOGLE_CALENDAR_CLIENT_ID:}
     client-secret: ${GOOGLE_CALENDAR_CLIENT_SECRET:}
-    redirect-uri: ${GOOGLE_CALENDAR_REDIRECT_URI:}
+    redirect-uri: ${GOOGLE_CALENDAR_REDIRECT_URI:https://agenda-viva-api-production.up.railway.app/api/google/oauth/callback}
   openapi:
     production-server-url: ${PRODUCTION_SERVER_URL:https://agenda-viva-api-production.up.railway.app}

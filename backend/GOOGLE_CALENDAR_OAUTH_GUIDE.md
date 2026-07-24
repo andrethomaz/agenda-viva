@@ -27,13 +27,13 @@ GOOGLE_CALENDAR_REDIRECT_URI=https://seu-dominio.com/api/google/oauth/callback
 ```javascript
 async function vincularGoogleCalendar() {
   const estabelecimentoId = "ID_DO_ESTABELECIMENTO"; // do seu context/store
-  
+
   try {
     const response = await fetch(
       `https://sua-api.com/api/google/oauth/authorize?estabelecimentoId=${estabelecimentoId}`
     );
     const data = await response.json();
-    
+
     // Redireciona para o Google para o usuário autorizar
     window.location.href = data.authorizationUrl;
   } catch (error) {
@@ -60,12 +60,12 @@ O backend processa automaticamente o callback e:
 ```javascript
 async function confirmarVinculo() {
   const estabelecimentoId = "ID_DO_ESTABELECIMENTO";
-  
+
   const response = await fetch(
     `https://sua-api.com/api/estabelecimentos/${estabelecimentoId}`
   );
   const estab = await response.json();
-  
+
   if (estab.googleCalendarSyncAtivo) {
     console.log("✅ Google Calendar vinculado!");
   } else {
