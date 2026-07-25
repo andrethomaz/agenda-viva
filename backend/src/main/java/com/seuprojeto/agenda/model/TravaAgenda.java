@@ -22,5 +22,5 @@ public class TravaAgenda {
     private LocalDateTime inicio;
     private LocalDateTime fim;
     private String motivo;
+    private String googleCalendarEventId;
 }
-
