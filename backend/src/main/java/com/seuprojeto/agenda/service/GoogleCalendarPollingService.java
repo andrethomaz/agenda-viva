@@ -67,15 +67,17 @@ public class GoogleCalendarPollingService {
         }
 
         ZoneId zone = resolveZone(estab.getTimezone());
+        ZoneId utc = ZoneId.of("UTC");
 
-        // Delta: usa último sync ou últimas 24h como fallback seguro
-        LocalDateTime ultimaSync = estab.getGoogleCalendarUltimaSyncEm();
-        if (ultimaSync == null) {
-            ultimaSync = LocalDateTime.now().minusHours(24);
+        // Delta: usa último sync (em UTC) ou últimas 24h como fallback seguro
+        LocalDateTime ultimaSyncUTC = estab.getGoogleCalendarUltimaSyncEm();
+        if (ultimaSyncUTC == null) {
+            ultimaSyncUTC = LocalDateTime.now(utc).minusHours(24);
         }
 
-        String updatedMinIso = ultimaSync.atZone(zone).format(RFC3339);
-        LocalDateTime agora = LocalDateTime.now();
+        // Converte para RFC3339 em UTC para enviar ao Google
+        String updatedMinIso = ultimaSyncUTC.atZone(utc).format(RFC3339);
+        LocalDateTime agoraUTC = LocalDateTime.now(utc);
 
         log.info("Polling Google Calendar. estabelecimentoId={} updatedMin={}", estab.getId(), updatedMinIso);
 
@@ -86,19 +88,19 @@ public class GoogleCalendarPollingService {
 
         for (JsonNode evento : eventos) {
             try {
-                processarEvento(estab, evento, zone);
+                processarEvento(evento, zone);
             } catch (Exception ex) {
                 log.warn("Falha ao processar evento Google Calendar. eventId={} estabelecimentoId={}",
                         evento.path("id").asText("?"), estab.getId(), ex);
             }
         }
 
-        // Atualiza timestamp do último polling com sucesso
-        estab.setGoogleCalendarUltimaSyncEm(agora);
+        // Atualiza timestamp do último polling com sucesso (em UTC)
+        estab.setGoogleCalendarUltimaSyncEm(agoraUTC);
         estabelecimentoRepository.save(estab);
     }
 
-    private void processarEvento(Estabelecimento estab, JsonNode evento, ZoneId zone) {
+    private void processarEvento(JsonNode evento, ZoneId zone) {
         String eventId = evento.path("id").asText(null);
         if (isBlank(eventId)) return;
 
