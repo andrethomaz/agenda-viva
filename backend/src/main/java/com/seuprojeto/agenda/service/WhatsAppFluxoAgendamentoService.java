@@ -568,6 +568,8 @@ public class WhatsAppFluxoAgendamentoService {
                 inicioDia = inicioMinimo;
             }
             LocalTime slot = alinharParaSlot(inicioDia).toLocalTime();
+            log.info("Gerando horarios para data={} abertura={} fechamento={} inicioMinimo={}",
+                    data, abertura, fechamento, inicioMinimo);
             int horariosAntesDoDia = horarios.size();
 
             while (!slot.plusMinutes(duracaoMinutos).isAfter(fechamento)) {
@@ -582,6 +584,8 @@ public class WhatsAppFluxoAgendamentoService {
                     slot = slot.plusMinutes(30);
                     continue;
                 }
+                log.info("Slot aceito: data={} horario={} duracao={} min fimSlot={}",
+                        data, slot, duracaoMinutos, fimSlot.toLocalTime());
 
                 if (horarioDisponivelParaAgendamento(
                     estabelecimentoId,
