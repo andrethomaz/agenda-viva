@@ -7,6 +7,7 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 public interface AgendamentoRepository extends MongoRepository<Agendamento, String> {
     List<Agendamento> findByEstabelecimentoIdAndDataHoraInicioBetween(String estabelecimentoId, LocalDateTime inicio, LocalDateTime fim);
@@ -58,4 +59,6 @@ public interface AgendamentoRepository extends MongoRepository<Agendamento, Stri
             Collection<AgendamentoStatus> statuses,
             LocalDateTime dataHora
     );
+
+    Optional<Agendamento> findByGoogleCalendarEventId(String googleCalendarEventId);
 }

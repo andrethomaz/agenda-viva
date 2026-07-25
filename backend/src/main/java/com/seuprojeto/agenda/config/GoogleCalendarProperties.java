@@ -15,5 +15,7 @@ public class GoogleCalendarProperties {
     private String clientId;
     private String clientSecret;
     private String redirectUri;
+    private boolean pollingEnabled = true;
+    private int pollingIntervalMs = 60000;
 }
 

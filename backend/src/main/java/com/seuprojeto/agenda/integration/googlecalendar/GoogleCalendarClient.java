@@ -8,9 +8,12 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
+import org.springframework.web.util.UriComponentsBuilder;
 import org.springframework.web.util.UriUtils;
 
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 @Slf4j
@@ -107,6 +110,52 @@ public class GoogleCalendarClient {
                 "start", Map.of("dateTime", inicioIso, "timeZone", timezone),
                 "end", Map.of("dateTime", fimIso, "timeZone", timezone)
         );
+    }
+
+    /**
+     * Lista eventos atualizados desde updatedMinIso (formato RFC3339).
+     * Inclui eventos cancelados (showDeleted=true) para detectar exclusões.
+     */
+    public List<JsonNode> listEventosAtualizados(String accessToken, String calendarId, String updatedMinIso) {
+        String base = properties.getApiBaseUrl() + "/calendar/v3/calendars/" + encode(calendarId) + "/events";
+        List<JsonNode> todos = new ArrayList<>();
+        String pageToken = null;
+
+        try {
+            do {
+                UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(base)
+                        .queryParam("updatedMin", updatedMinIso)
+                        .queryParam("showDeleted", "true")
+                        .queryParam("singleEvents", "true")
+                        .queryParam("maxResults", "250");
+                if (pageToken != null) {
+                    uriBuilder.queryParam("pageToken", pageToken);
+                }
+
+                JsonNode response = webClient.get()
+                        .uri(uriBuilder.toUriString())
+                        .headers(h -> h.setBearerAuth(accessToken))
+                        .retrieve()
+                        .bodyToMono(JsonNode.class)
+                        .block();
+
+                if (response == null) break;
+
+                JsonNode items = response.path("items");
+                if (items.isArray()) {
+                    items.forEach(todos::add);
+                }
+
+                JsonNode nextToken = response.path("nextPageToken");
+                pageToken = nextToken.isMissingNode() ? null : nextToken.asText(null);
+            } while (pageToken != null);
+
+        } catch (WebClientResponseException ex) {
+            log.error("Falha ao listar eventos Google Calendar. status={} body={}", ex.getStatusCode(), ex.getResponseBodyAsString());
+            throw new IntegrationException("Falha ao listar eventos Google Calendar: " + ex.getStatusCode());
+        }
+
+        return todos;
     }
 
     private String encode(String segment) {

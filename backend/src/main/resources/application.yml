@@ -18,5 +18,7 @@ agenda-viva:
     client-id: ${GOOGLE_CALENDAR_CLIENT_ID:}
     client-secret: ${GOOGLE_CALENDAR_CLIENT_SECRET:}
     redirect-uri: ${GOOGLE_CALENDAR_REDIRECT_URI:https://agenda-viva-api-production.up.railway.app/api/google/oauth/callback}
+    polling-enabled: ${GOOGLE_CALENDAR_POLLING_ENABLED:true}
+    polling-interval-ms: ${GOOGLE_CALENDAR_POLLING_INTERVAL_MS:60000}
   openapi:
     production-server-url: ${PRODUCTION_SERVER_URL:https://agenda-viva-api-production.up.railway.app}
