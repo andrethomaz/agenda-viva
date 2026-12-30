@@ -1,5 +1,6 @@
 package com.seuprojeto.agenda.service;
 
+import com.seuprojeto.agenda.dto.ContatosAtendimentoRequest;
 import com.seuprojeto.agenda.dto.EstabelecimentoRequest;
 import com.seuprojeto.agenda.dto.GoogleCalendarVinculoRequest;
 import com.seuprojeto.agenda.exception.ResourceNotFoundException;
@@ -43,6 +44,19 @@ public class EstabelecimentoService {
         Estabelecimento saved = repository.save(existing);
         auditoriaService.registrar(saved.getId(), "ATUALIZACAO", "Estabelecimento", saved.getId(), "Estabelecimento atualizado");
         return saved;
+    }
+
+    public Estabelecimento atualizarContatosAtendimento(String id, ContatosAtendimentoRequest request) {
+        Estabelecimento existing = findById(id);
+        existing.setLinkWhatsappAtendente(linkOuNull(request.getLinkWhatsappAtendente()));
+        existing.setLinkTelegramAtendente(linkOuNull(request.getLinkTelegramAtendente()));
+        Estabelecimento saved = repository.save(existing);
+        auditoriaService.registrar(saved.getId(), "ATUALIZACAO", "Estabelecimento", saved.getId(), "Contatos de atendimento atualizados");
+        return saved;
+    }
+
+    private String linkOuNull(String link) {
+        return link == null || link.isBlank() ? null : link.trim();
     }
 
     public Estabelecimento vincularGoogleCalendar(String id, GoogleCalendarVinculoRequest request) {

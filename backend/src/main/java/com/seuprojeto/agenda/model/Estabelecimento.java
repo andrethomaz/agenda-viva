@@ -17,6 +17,8 @@ public class Estabelecimento {
     private String tipoServico;
     private String timezone;
     private boolean ativo = true;
+    private String linkWhatsappAtendente;
+    private String linkTelegramAtendente;
     private boolean googleCalendarSyncAtivo = false;
     private String googleCalendarId;
     @JsonIgnore

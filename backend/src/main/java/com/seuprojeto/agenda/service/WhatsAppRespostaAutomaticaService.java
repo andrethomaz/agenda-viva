@@ -1,6 +1,7 @@
 package com.seuprojeto.agenda.service;
 
 import com.seuprojeto.agenda.model.Agendamento;
+import com.seuprojeto.agenda.model.Estabelecimento;
 import com.seuprojeto.agenda.model.Profissional;
 import com.seuprojeto.agenda.model.Servico;
 import com.seuprojeto.agenda.model.WhatsAppCanal;
@@ -102,12 +103,28 @@ public class WhatsAppRespostaAutomaticaService {
         messageService.enviarTexto(canal, clienteId, whatsapp, sb.toString().trim(), "ENVIADA");
     }
 
-    public void enviarMenuAtendente(WhatsAppCanal canal, String clienteId, String whatsapp) {
-        String mensagem = "🤖💬 Voce escolheu falar com o atendente. \n"
-            + "A qualquer momento, escolha uma das opções abaixo para:\n\n"
-            + "1️⃣ - Continuar de onde parei \uD83D\uDD1C \n"
-            + "2️⃣ - Encerrar atendimento ⛔";
-        messageService.enviarTexto(canal, clienteId, whatsapp, mensagem, "ENVIADA");
+    public void enviarMenuAtendente(WhatsAppCanal canal, String clienteId, String whatsapp, String estabelecimentoId) {
+        Estabelecimento estabelecimento = estabelecimentoService.findById(estabelecimentoId);
+        String linkWhatsapp = estabelecimento.getLinkWhatsappAtendente();
+        String linkTelegram = estabelecimento.getLinkTelegramAtendente();
+        StringBuilder mensagem = new StringBuilder();
+        if ((linkWhatsapp == null || linkWhatsapp.isBlank()) && (linkTelegram == null || linkTelegram.isBlank())) {
+            mensagem.append("Nenhum contato de atendente esta disponivel no momento.\n\n");
+        } else {
+            mensagem.append("Para falar com o atendente, abra um dos contatos abaixo e envie sua mensagem:\n\n");
+            if (linkWhatsapp != null && !linkWhatsapp.isBlank()) {
+                mensagem.append("WhatsApp: ").append(linkWhatsapp).append('\n');
+            }
+            if (linkTelegram != null && !linkTelegram.isBlank()) {
+                mensagem.append("Telegram: ").append(linkTelegram).append('\n');
+            }
+            mensagem.append("\nEssa sera uma conversa separada.\n\n");
+        }
+        mensagem.append("Nesta conversa, envie:\n")
+            .append("1 - Continuar de onde parei\n")
+            .append("2 - Encerrar atendimento\n\n")
+            .append("Apos 5 minutos sem interacao aqui, a proxima mensagem iniciara uma nova conversa.");
+        messageService.enviarTexto(canal, clienteId, whatsapp, mensagem.toString(), "ENVIADA");
     }
 
     public void enviarMensagemEncerramentoAtendimento(WhatsAppCanal canal, String clienteId, String whatsapp) {

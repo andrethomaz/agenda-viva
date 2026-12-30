@@ -1,5 +1,20 @@
 # Agenda Viva Backend
 
+## Atendimento humano por WhatsApp ou Telegram
+
+Cadastre os links opcionais de cada estabelecimento com `PUT /api/estabelecimentos/{id}/contatos-atendimento`:
+
+```json
+{
+  "linkWhatsappAtendente": "https://wa.me/5511999999999",
+  "linkTelegramAtendente": "https://t.me/atendente_exemplo"
+}
+```
+
+Use o numero internacional completo somente com digitos no link `wa.me` e o nome publico do Telegram no link `t.me`. O endpoint substitui **ambos** os contatos: use `null`, uma string vazia ou omita o campo para remove-lo. O `PUT /api/estabelecimentos/{id}` normal nao altera esses links. Consulte-os no `GET /api/estabelecimentos/{id}`.
+
+Ao escolher `0`, o cliente recebe somente os links configurados; caso nao haja contatos, recebe um aviso. O atendimento ocorre em outra conversa e as mensagens enviadas ao bot nao sao encaminhadas ao atendente. Nesta conversa, `1` retoma o fluxo e `2` encerra. Apos 5 minutos sem interacao com o bot, a proxima mensagem inicia novo atendimento. A Twilio continua sendo usada pelo numero do bot.
+
 ## Integracao com Google Calendar
 
 Esta implementacao adiciona sincronizacao unidirecional dos agendamentos do sistema para o Google Calendar do estabelecimento.

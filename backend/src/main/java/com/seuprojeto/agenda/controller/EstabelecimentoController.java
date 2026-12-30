@@ -1,5 +1,6 @@
 package com.seuprojeto.agenda.controller;
 
+import com.seuprojeto.agenda.dto.ContatosAtendimentoRequest;
 import com.seuprojeto.agenda.dto.EstabelecimentoRequest;
 import com.seuprojeto.agenda.dto.GoogleCalendarVinculoRequest;
 import com.seuprojeto.agenda.model.Estabelecimento;
@@ -38,6 +39,12 @@ public class EstabelecimentoController {
     @PutMapping("/{id}")
     public ResponseEntity<Estabelecimento> update(@PathVariable String id, @Valid @RequestBody EstabelecimentoRequest request) {
         return ResponseEntity.ok(service.update(id, request));
+    }
+
+    @PutMapping("/{id}/contatos-atendimento")
+    public ResponseEntity<Estabelecimento> atualizarContatosAtendimento(@PathVariable String id,
+                                                                         @Valid @RequestBody ContatosAtendimentoRequest request) {
+        return ResponseEntity.ok(service.atualizarContatosAtendimento(id, request));
     }
 
     @PutMapping("/{id}/google-calendar")

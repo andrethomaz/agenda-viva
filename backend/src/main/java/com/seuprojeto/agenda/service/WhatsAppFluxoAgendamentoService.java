@@ -95,7 +95,7 @@ public class WhatsAppFluxoAgendamentoService {
             estado.getDadosTemporarios().put("etapaRetorno", etapa);
             estado.setEtapa("ATENDENTE");
             salvarEstado(estado);
-            respostaAutomaticaService.enviarMenuAtendente(canal, clienteId, whatsapp);
+            respostaAutomaticaService.enviarMenuAtendente(canal, clienteId, whatsapp, estado.getEstabelecimentoId());
             return;
         }
 
@@ -190,8 +190,8 @@ public class WhatsAppFluxoAgendamentoService {
             respostaAutomaticaService.enviarMensagemEncerramentoAtendimento(canal, clienteId, whatsapp);
             return;
         }
-        respostaAutomaticaService.enviarTexto(canal, clienteId, whatsapp,
-            "Mensagem encaminhada para o atendente. Quando quiser voltar ao menu automatico, envie 1. Para encerrar, envie 2.", "ENVIADA");
+        salvarEstado(estado);
+        respostaAutomaticaService.enviarMenuAtendente(canal, clienteId, whatsapp, estado.getEstabelecimentoId());
     }
 
     private void processarSelecaoAgendamentoReagendamento(ConversaEstado estado, WhatsAppCanal canal, String clienteId,
