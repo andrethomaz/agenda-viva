@@ -25,6 +25,12 @@ public final class WhatsAppWebhookParser {
         return value(payload, "Body");
     }
 
+    public static Optional<String> extractInteractiveSelection(MultiValueMap<String, String> payload) {
+        return value(payload, "ListId")
+            .or(() -> value(payload, "ButtonPayload"))
+            .or(() -> value(payload, "ButtonText"));
+    }
+
     public static Optional<String> extractProfileName(MultiValueMap<String, String> payload) {
         return value(payload, "ProfileName");
     }

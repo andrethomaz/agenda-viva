@@ -5,6 +5,7 @@ import com.seuprojeto.agenda.model.Estabelecimento;
 import com.seuprojeto.agenda.model.Profissional;
 import com.seuprojeto.agenda.model.Servico;
 import com.seuprojeto.agenda.model.WhatsAppCanal;
+import com.seuprojeto.agenda.integration.whatsapp.WhatsAppListItem;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -13,6 +14,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.List;
+import java.util.ArrayList;
 import java.util.stream.IntStream;
 
 @Slf4j
@@ -66,6 +68,14 @@ public class WhatsAppRespostaAutomaticaService {
             sb.append(String.format("   Duracao ⏳: %d min\n", s.getTempoExecucaoMinutos()));
             sb.append(String.format("   Descricao \uD83D\uDCCB: %s\n\n", descricao));
         });
+        if (usarListPicker(canal, servicos.size())) {
+            List<WhatsAppListItem> itens = servicos.stream()
+                .map(s -> new WhatsAppListItem(s.getId(), s.getNome(),
+                    String.format("%d min | %s", s.getTempoExecucaoMinutos(), s.getDescricao() == null ? "" : s.getDescricao())))
+                .toList();
+            enviarListPicker(canal, clienteId, whatsapp, "Escolha um serviço", "Ver serviços", itens);
+            return;
+        }
         sb.append("0️⃣ - Falar com atendente 👩‍🚀");
         messageService.enviarTexto(canal, clienteId, whatsapp, sb.toString().trim(), "ENVIADA");
     }
@@ -77,6 +87,14 @@ public class WhatsAppRespostaAutomaticaService {
             Profissional p = profissionais.get(i);
             sb.append(String.format("%d - %s\n", i + 1, p.getNome()));
         });
+        if (usarListPicker(canal, profissionais.size())) {
+            List<WhatsAppListItem> itens = profissionais.stream()
+                .map(p -> new WhatsAppListItem(p.getId(), p.getNome(), "Profissional disponível"))
+                .toList();
+            enviarListPicker(canal, clienteId, whatsapp, "Profissionais para " + nomeServico,
+                "Ver profissionais", itens);
+            return;
+        }
         sb.append("\n0️⃣ - Falar com atendente 👩‍🚀");
         messageService.enviarTexto(canal, clienteId, whatsapp, sb.toString().trim(), "ENVIADA");
     }
@@ -89,6 +107,16 @@ public class WhatsAppRespostaAutomaticaService {
             LocalDateTime h = horarios.get(i);
             sb.append(String.format("%d - %s\n", i + 1, h.format(formatter)));
         });
+        if (usarListPicker(canal, horarios.size())) {
+            List<WhatsAppListItem> itens = new ArrayList<>();
+            for (int i = 0; i < horarios.size(); i++) {
+                itens.add(new WhatsAppListItem(String.valueOf(i + 1), horarios.get(i).format(formatter),
+                    "Horário com " + nomeProfissional));
+            }
+            enviarListPicker(canal, clienteId, whatsapp, "Escolha um horário com " + nomeProfissional,
+                "Ver horários", itens);
+            return;
+        }
         sb.append("\n0️⃣ - Falar com atendente 👩‍🚀");
         messageService.enviarTexto(canal, clienteId, whatsapp, sb.toString().trim(), "ENVIADA");
     }
@@ -99,8 +127,29 @@ public class WhatsAppRespostaAutomaticaService {
         IntStream.range(0, agendamentosFormatados.size()).forEach(i ->
             sb.append(String.format("%d - %s\n", i + 1, agendamentosFormatados.get(i)))
         );
+        if (usarListPicker(canal, agendamentosFormatados.size())) {
+            List<WhatsAppListItem> itens = new ArrayList<>();
+            for (int i = 0; i < agendamentosFormatados.size(); i++) {
+                itens.add(new WhatsAppListItem(String.valueOf(i + 1), agendamentosFormatados.get(i),
+                    "Agendamento selecionável"));
+            }
+            enviarListPicker(canal, clienteId, whatsapp, titulo, "Ver agendamentos", itens);
+            return;
+        }
         sb.append("\n0️⃣ - Falar com atendente 👩‍🚀");
         messageService.enviarTexto(canal, clienteId, whatsapp, sb.toString().trim(), "ENVIADA");
+    }
+
+    private boolean usarListPicker(WhatsAppCanal canal, int quantidade) {
+        return canal.isInteractiveMenusAtivos()
+            && canal.getInteractiveListContentSid() != null
+            && !canal.getInteractiveListContentSid().isBlank()
+            && quantidade >= 1 && quantidade <= 10;
+    }
+
+    private void enviarListPicker(WhatsAppCanal canal, String clienteId, String whatsapp, String corpo,
+                                  String tituloBotao, List<WhatsAppListItem> itens) {
+        messageService.enviarListPicker(canal, clienteId, whatsapp, corpo, tituloBotao, itens, "ENVIADA");
     }
 
     public void enviarMenuAtendente(WhatsAppCanal canal, String clienteId, String whatsapp, String estabelecimentoId) {
@@ -130,8 +179,8 @@ public class WhatsAppRespostaAutomaticaService {
             mensagem.append("\nEssa sera uma conversa separada.\n\n");
         }
         mensagem.append("Nesta conversa, envie:\n")
-            .append("1 - Continuar de onde parei\n")
-            .append("2 - Encerrar atendimento\n\n")
+            .append("1️⃣ - Continuar de onde parei\n")
+            .append("2️⃣ - Encerrar atendimento\n\n")
             .append("Apos 5 minutos sem interacao aqui, a proxima mensagem iniciara uma nova conversa.");
         messageService.enviarTexto(canal, clienteId, whatsapp, mensagem.toString(), "ENVIADA");
     }

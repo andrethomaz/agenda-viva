@@ -60,7 +60,9 @@ public class WhatsAppWebhookService {
         log.info(">>> WhatsAppWebhookService.processar() - buscando cliente do cliente (cliente final) - numero: {}", whatsappOrigem);
         Cliente cliente = clienteService.buscarOuCadastrarViaWhatsapp(canal.getEstabelecimentoId(), whatsappOrigem, nome);
         log.info(">>> WhatsAppWebhookService.processar() - cliente final retornado: {}", cliente);
-        String texto = WhatsAppWebhookParser.extractText(payload).orElse("").trim();
+        String texto = WhatsAppWebhookParser.extractInteractiveSelection(payload)
+            .orElseGet(() -> WhatsAppWebhookParser.extractText(payload).orElse(""))
+            .trim();
         String messageId = WhatsAppWebhookParser.extractMessageId(payload).orElse(null);
 
         messageService.registrarRecebida(canal.getEstabelecimentoId(), cliente.getId(), canal.getId(), messageId, texto, new HashMap<>(payload.toSingleValueMap()));

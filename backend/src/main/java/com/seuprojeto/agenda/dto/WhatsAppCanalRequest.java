@@ -16,4 +16,6 @@ public class WhatsAppCanalRequest {
     @NotBlank
     private String authSigningKey;
     private boolean ativo = true;
+    private boolean interactiveMenusAtivos = false;
+    private String interactiveListContentSid;
 }

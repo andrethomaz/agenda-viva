@@ -19,6 +19,8 @@ public class WhatsAppCanalMapper {
         entity.setAuthToken(trim(request.getAuthToken()));
         entity.setAuthSigningKey(trim(request.getAuthSigningKey()));
         entity.setAtivo(request.isAtivo());
+        entity.setInteractiveMenusAtivos(request.isInteractiveMenusAtivos());
+        entity.setInteractiveListContentSid(trim(request.getInteractiveListContentSid()));
     }
 
     private String trim(String value) {

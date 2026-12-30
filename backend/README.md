@@ -17,6 +17,27 @@ Os links sao opcionais e validados por plataforma: WhatsApp recebe numero intern
 
 Ao escolher `0`, o cliente recebe somente os links configurados; caso nao haja contatos, recebe um aviso. O atendimento ocorre em outra conversa e as mensagens enviadas ao bot nao sao encaminhadas ao atendente. Nesta conversa, `1` retoma o fluxo e `2` encerra. Apos 5 minutos sem interacao com o bot, a proxima mensagem inicia novo atendimento. A Twilio continua sendo usada pelo numero do bot.
 
+### Menus interativos (list picker)
+
+Os menus de serviços, profissionais, horários e agendamentos podem ser enviados como list picker da Twilio. A ativação é opcional por canal:
+
+```json
+{
+  "estabelecimentoId": "ID_DO_ESTABELECIMENTO",
+  "fromNumber": "whatsapp:+5511999999999",
+  "accountSid": "AC...",
+  "authToken": "...",
+  "authSigningKey": "...",
+  "ativo": true,
+  "interactiveMenusAtivos": true,
+  "interactiveListContentSid": "HX..."
+}
+```
+
+`interactiveListContentSid` deve ser o Content SID de um template `twilio/list-picker` criado no Twilio Content Template Builder, com variáveis para corpo, botão e até 10 itens. O backend usa os IDs `1` a `10` como seleção para manter o fluxo atual; a resposta interativa também é lida pelos campos `ListId`/`ButtonPayload` quando o provedor os enviar. Se a flag estiver falsa, o Content SID estiver ausente ou houver mais de 10 opções, o sistema usa a mensagem textual existente.
+
+O list picker exige o suporte do canal e as regras da sessão do WhatsApp. Teste primeiro em um número de homologação; fora da janela de atendimento, aplicam-se as regras de templates do provedor.
+
 ## Integracao com Google Calendar
 
 Esta implementacao adiciona sincronizacao unidirecional dos agendamentos do sistema para o Google Calendar do estabelecimento.
