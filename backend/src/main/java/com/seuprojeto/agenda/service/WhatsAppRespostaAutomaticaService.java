@@ -54,6 +54,18 @@ public class WhatsAppRespostaAutomaticaService {
             nomeCliente != null ? nomeCliente : "Cliente",
             nomeEstabelecimento
         );
+        if (usarListPicker(canal, 4)) {
+            enviarListPicker(canal, clienteId, whatsapp,
+                "Olá " + (nomeCliente != null ? nomeCliente : "Cliente") + ", escolha uma opção",
+                "Abrir menu",
+                List.of(
+                    new WhatsAppListItem("1", "Agendar horário", "Escolha serviço, profissional e horário"),
+                    new WhatsAppListItem("2", "Remarcar", "Escolha um agendamento e novo horário"),
+                    new WhatsAppListItem("3", "Cancelar", "Escolha um agendamento para cancelar"),
+                    new WhatsAppListItem("0", "Falar com atendente", "Abra WhatsApp, Telegram ou redes sociais")
+                ));
+            return;
+        }
         messageService.enviarTexto(canal, clienteId, whatsapp, mensagem, "ENVIADA");
     }
 
@@ -141,10 +153,17 @@ public class WhatsAppRespostaAutomaticaService {
     }
 
     private boolean usarListPicker(WhatsAppCanal canal, int quantidade) {
-        return canal.isInteractiveMenusAtivos()
+        boolean configurado = canal.isInteractiveMenusAtivos()
             && canal.getInteractiveListContentSid() != null
-            && !canal.getInteractiveListContentSid().isBlank()
-            && quantidade >= 1 && quantidade <= 10;
+            && !canal.getInteractiveListContentSid().isBlank();
+        if (!configurado) {
+            log.info("List picker desativado ou sem Content SID. canalId={} interactiveMenusAtivos={} contentSidPresent={}",
+                canal.getId(), canal.isInteractiveMenusAtivos(),
+                canal.getInteractiveListContentSid() != null && !canal.getInteractiveListContentSid().isBlank());
+        } else if (quantidade < 1 || quantidade > 10) {
+            log.info("List picker ignorado por quantidade de itens. canalId={} quantidade={}", canal.getId(), quantidade);
+        }
+        return configurado && quantidade >= 1 && quantidade <= 10;
     }
 
     private void enviarListPicker(WhatsAppCanal canal, String clienteId, String whatsapp, String corpo,
