@@ -50,6 +50,8 @@ public class EstabelecimentoService {
         Estabelecimento existing = findById(id);
         existing.setLinkWhatsappAtendente(linkOuNull(request.getLinkWhatsappAtendente()));
         existing.setLinkTelegramAtendente(linkOuNull(request.getLinkTelegramAtendente()));
+        existing.setLinkInstagramAtendente(linkOuNull(request.getLinkInstagramAtendente()));
+        existing.setLinkFacebookAtendente(linkOuNull(request.getLinkFacebookAtendente()));
         Estabelecimento saved = repository.save(existing);
         auditoriaService.registrar(saved.getId(), "ATUALIZACAO", "Estabelecimento", saved.getId(), "Contatos de atendimento atualizados");
         return saved;

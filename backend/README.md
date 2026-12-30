@@ -1,17 +1,19 @@
 # Agenda Viva Backend
 
-## Atendimento humano por WhatsApp ou Telegram
+## Atendimento humano por WhatsApp, Telegram, Instagram ou Facebook Messenger
 
 Cadastre os links opcionais de cada estabelecimento com `PUT /api/estabelecimentos/{id}/contatos-atendimento`:
 
 ```json
 {
   "linkWhatsappAtendente": "https://wa.me/5511999999999",
-  "linkTelegramAtendente": "https://t.me/atendente_exemplo"
+  "linkTelegramAtendente": "https://t.me/atendente_exemplo",
+  "linkInstagramAtendente": "https://ig.me/m/atendente.exemplo",
+  "linkFacebookAtendente": "https://m.me/pagina.exemplo"
 }
 ```
 
-Use o numero internacional completo somente com digitos no link `wa.me` e o nome publico do Telegram no link `t.me`. O endpoint substitui **ambos** os contatos: use `null`, uma string vazia ou omita o campo para remove-lo. O `PUT /api/estabelecimentos/{id}` normal nao altera esses links. Consulte-os no `GET /api/estabelecimentos/{id}`.
+Os links sao opcionais e validados por plataforma: WhatsApp recebe numero internacional somente com digitos em `wa.me`; Telegram recebe usuario publico em `t.me`; Instagram recebe usuario em `ig.me/m/`; Facebook Messenger recebe usuario da pagina em `m.me/`. O endpoint substitui os quatro contatos: envie `null`, string vazia ou omita um campo para remove-lo. O `PUT /api/estabelecimentos/{id}` normal nao altera esses links. Consulte-os no `GET /api/estabelecimentos/{id}`. Disponibilidade dos links Instagram/Facebook depende de a conta ou pagina aceitar mensagens diretas.
 
 Ao escolher `0`, o cliente recebe somente os links configurados; caso nao haja contatos, recebe um aviso. O atendimento ocorre em outra conversa e as mensagens enviadas ao bot nao sao encaminhadas ao atendente. Nesta conversa, `1` retoma o fluxo e `2` encerra. Apos 5 minutos sem interacao com o bot, a proxima mensagem inicia novo atendimento. A Twilio continua sendo usada pelo numero do bot.
 

@@ -19,6 +19,8 @@ public class Estabelecimento {
     private boolean ativo = true;
     private String linkWhatsappAtendente;
     private String linkTelegramAtendente;
+    private String linkInstagramAtendente;
+    private String linkFacebookAtendente;
     private boolean googleCalendarSyncAtivo = false;
     private String googleCalendarId;
     @JsonIgnore

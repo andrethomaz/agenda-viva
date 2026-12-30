@@ -107,16 +107,25 @@ public class WhatsAppRespostaAutomaticaService {
         Estabelecimento estabelecimento = estabelecimentoService.findById(estabelecimentoId);
         String linkWhatsapp = estabelecimento.getLinkWhatsappAtendente();
         String linkTelegram = estabelecimento.getLinkTelegramAtendente();
+        String linkInstagram = estabelecimento.getLinkInstagramAtendente();
+        String linkFacebook = estabelecimento.getLinkFacebookAtendente();
         StringBuilder mensagem = new StringBuilder();
-        if ((linkWhatsapp == null || linkWhatsapp.isBlank()) && (linkTelegram == null || linkTelegram.isBlank())) {
+        if (linkEmBranco(linkWhatsapp) && linkEmBranco(linkTelegram)
+            && linkEmBranco(linkInstagram) && linkEmBranco(linkFacebook)) {
             mensagem.append("Nenhum contato de atendente esta disponivel no momento.\n\n");
         } else {
             mensagem.append("Para falar com o atendente, abra um dos contatos abaixo e envie sua mensagem:\n\n");
-            if (linkWhatsapp != null && !linkWhatsapp.isBlank()) {
+            if (!linkEmBranco(linkWhatsapp)) {
                 mensagem.append("WhatsApp: ").append(linkWhatsapp).append('\n');
             }
-            if (linkTelegram != null && !linkTelegram.isBlank()) {
+            if (!linkEmBranco(linkTelegram)) {
                 mensagem.append("Telegram: ").append(linkTelegram).append('\n');
+            }
+            if (!linkEmBranco(linkInstagram)) {
+                mensagem.append("Instagram: ").append(linkInstagram).append('\n');
+            }
+            if (!linkEmBranco(linkFacebook)) {
+                mensagem.append("Facebook Messenger: ").append(linkFacebook).append('\n');
             }
             mensagem.append("\nEssa sera uma conversa separada.\n\n");
         }
@@ -125,6 +134,10 @@ public class WhatsAppRespostaAutomaticaService {
             .append("2 - Encerrar atendimento\n\n")
             .append("Apos 5 minutos sem interacao aqui, a proxima mensagem iniciara uma nova conversa.");
         messageService.enviarTexto(canal, clienteId, whatsapp, mensagem.toString(), "ENVIADA");
+    }
+
+    private boolean linkEmBranco(String link) {
+        return link == null || link.isBlank();
     }
 
     public void enviarMensagemEncerramentoAtendimento(WhatsAppCanal canal, String clienteId, String whatsapp) {

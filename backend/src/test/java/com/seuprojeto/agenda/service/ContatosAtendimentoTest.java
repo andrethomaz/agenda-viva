@@ -23,19 +23,25 @@ import static org.mockito.Mockito.*;
 
 class ContatosAtendimentoTest {
     @Test
-    void validaOsDoisLinksOpcionais() {
+    void validaOsQuatroLinksOpcionais() {
         try (ValidatorFactory factory = Validation.buildDefaultValidatorFactory()) {
             Validator validator = factory.getValidator();
             ContatosAtendimentoRequest request = new ContatosAtendimentoRequest();
             assertTrue(validator.validate(request).isEmpty());
             request.setLinkWhatsappAtendente("https://wa.me/5511999999999");
             request.setLinkTelegramAtendente("https://t.me/atendente_exemplo");
+            request.setLinkInstagramAtendente("https://ig.me/m/atendente.exemplo");
+            request.setLinkFacebookAtendente("https://m.me/pagina.exemplo");
             assertTrue(validator.validate(request).isEmpty());
             request.setLinkWhatsappAtendente("https://wa.me.evil.example/5511999999999");
             request.setLinkTelegramAtendente("https://t.me/usuario\ntexto");
-            assertEquals(2, validator.validate(request).size());
+            request.setLinkInstagramAtendente("https://instagram.com/atendente.exemplo");
+            request.setLinkFacebookAtendente("https://m.me/pagina/exemplo");
+            assertEquals(4, validator.validate(request).size());
             request.setLinkWhatsappAtendente("");
             request.setLinkTelegramAtendente("");
+            request.setLinkInstagramAtendente("");
+            request.setLinkFacebookAtendente("");
             assertTrue(validator.validate(request).isEmpty());
         }
     }
@@ -52,15 +58,23 @@ class ContatosAtendimentoTest {
         ContatosAtendimentoRequest request = new ContatosAtendimentoRequest();
         request.setLinkWhatsappAtendente("https://wa.me/5511999999999");
         request.setLinkTelegramAtendente("https://t.me/atendente_exemplo");
+        request.setLinkInstagramAtendente("https://ig.me/m/atendente.exemplo");
+        request.setLinkFacebookAtendente("https://m.me/pagina.exemplo");
 
         Estabelecimento salvo = service.atualizarContatosAtendimento("A", request);
         assertEquals(request.getLinkWhatsappAtendente(), salvo.getLinkWhatsappAtendente());
         assertEquals(request.getLinkTelegramAtendente(), salvo.getLinkTelegramAtendente());
+        assertEquals(request.getLinkInstagramAtendente(), salvo.getLinkInstagramAtendente());
+        assertEquals(request.getLinkFacebookAtendente(), salvo.getLinkFacebookAtendente());
         request.setLinkWhatsappAtendente(null);
         request.setLinkTelegramAtendente("");
+        request.setLinkInstagramAtendente(null);
+        request.setLinkFacebookAtendente("");
         service.atualizarContatosAtendimento("A", request);
         assertNull(salvo.getLinkWhatsappAtendente());
         assertNull(salvo.getLinkTelegramAtendente());
+        assertNull(salvo.getLinkInstagramAtendente());
+        assertNull(salvo.getLinkFacebookAtendente());
         assertThrows(ResourceNotFoundException.class, () -> service.atualizarContatosAtendimento("B", request));
         verify(repository, times(2)).save(estabelecimento);
     }
@@ -74,6 +88,8 @@ class ContatosAtendimentoTest {
         Estabelecimento a = new Estabelecimento();
         a.setLinkWhatsappAtendente("https://wa.me/5511999999999");
         a.setLinkTelegramAtendente("https://t.me/atendente_exemplo");
+        a.setLinkInstagramAtendente("https://ig.me/m/atendente.exemplo");
+        a.setLinkFacebookAtendente("https://m.me/pagina.exemplo");
         Estabelecimento b = new Estabelecimento();
         when(estabelecimentos.findById("A")).thenReturn(a);
         when(estabelecimentos.findById("B")).thenReturn(b);
@@ -84,6 +100,8 @@ class ContatosAtendimentoTest {
         verify(mensagens, times(2)).enviarTexto(eq(canal), eq("cliente"), eq("destino"), textos.capture(), eq("ENVIADA"));
         assertTrue(textos.getAllValues().get(0).contains(a.getLinkWhatsappAtendente()));
         assertTrue(textos.getAllValues().get(0).contains(a.getLinkTelegramAtendente()));
+        assertTrue(textos.getAllValues().get(0).contains(a.getLinkInstagramAtendente()));
+        assertTrue(textos.getAllValues().get(0).contains(a.getLinkFacebookAtendente()));
         assertTrue(textos.getAllValues().get(1).contains("Nenhum contato"));
         assertFalse(textos.getAllValues().get(1).contains("wa.me"));
 
@@ -100,6 +118,14 @@ class ContatosAtendimentoTest {
         verify(mensagens, times(4)).enviarTexto(eq(canal), eq("cliente"), eq("destino"), textos.capture(), eq("ENVIADA"));
         assertTrue(textos.getValue().contains("Telegram:"));
         assertFalse(textos.getValue().contains("WhatsApp:"));
+
+        a.setLinkTelegramAtendente(null);
+        a.setLinkInstagramAtendente(null);
+        a.setLinkFacebookAtendente("https://m.me/pagina.exemplo");
+        respostas.enviarMenuAtendente(canal, "cliente", "destino", "A");
+        verify(mensagens, times(5)).enviarTexto(eq(canal), eq("cliente"), eq("destino"), textos.capture(), eq("ENVIADA"));
+        assertTrue(textos.getValue().contains("Facebook Messenger:"));
+        assertFalse(textos.getValue().contains("Instagram:"));
     }
 
     @Test
